@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — AI Engineer Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0d0d12; --surface:#16161f; --surface2:#1e1e2a;
+    --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.14);
+    --accent:#7c6fff; --accent2:#a78bfa; --accent-glow:rgba(124,111,255,0.22);
+    --green:#34d399; --green-bg:rgba(52,211,153,0.12);
+    --red:#f87171; --red-bg:rgba(248,113,113,0.10);
+    --text:#e8e8f0; --text2:#8b8ba8; --text3:#5a5a7a;
+    --r:14px; --rsm:8px;
+  }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  .blob { position:fixed; border-radius:50%; filter:blur(80px); pointer-events:none; z-index:0; opacity:.15; }
+  .blob-1 { width:500px;height:500px;background:var(--accent);top:-200px;right:-120px;animation:drift 14s ease-in-out infinite; }
+  .blob-2 { width:360px;height:360px;background:#06b6d4;bottom:40px;left:-90px;animation:drift 18s ease-in-out infinite reverse; }
+  @keyframes drift { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(28px,18px) scale(1.04)} 66%{transform:translate(-18px,28px) scale(.97)} }
+
+  .app { position:relative;z-index:1;max-width:820px;margin:0 auto;padding:40px 20px 80px; }
+
+  /* header */
+  .greeting { font-family:'Syne',sans-serif;font-size:clamp(24px,4.5vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.15;background:linear-gradient(120deg,#fff 30%,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fadeDown .6s ease both; }
+  .date-line { font-size:13px;color:var(--text2);margin-top:5px;animation:fadeDown .6s .1s ease both; }
+
+  /* overall stats */
+  .stats { display:flex;gap:10px;margin:22px 0 16px;flex-wrap:wrap;animation:fadeDown .5s .15s ease both; }
+  .stat { flex:1;min-width:100px;background:var(--surface);border:.5px solid var(--border);border-radius:var(--rsm);padding:11px 13px;transition:border-color .2s; }
+  .stat:hover { border-color:var(--border2); }
+  .stat-val { font-size:20px;font-weight:600;line-height:1; }
+  .stat-val.ac { color:var(--accent2); } .stat-val.gr { color:var(--green); }
+  .stat-label { font-size:10px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.06em; }
+
+  /* global progress */
+  .progress-wrap { background:var(--surface);border:.5px solid var(--border);border-radius:var(--rsm);padding:13px 16px;margin-bottom:20px;animation:fadeDown .5s .2s ease both; }
+  .progress-top { display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:7px; }
+  .progress-track { height:5px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden; }
+  .progress-fill { height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 10px var(--accent-glow); }
+
+  /* chapter selector */
+  .chapter-scroll-wrap { margin-bottom:16px;animation:fadeDown .5s .22s ease both; }
+  .chapter-scroll-label { font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px; }
+  .chapter-scroll { display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none; }
+  .chapter-scroll::-webkit-scrollbar { display:none; }
+  .ch-btn {
+    flex-shrink:0;
+    display:flex;flex-direction:column;align-items:flex-start;
+    background:var(--surface);border:.5px solid var(--border);border-radius:10px;
+    padding:9px 13px;cursor:pointer;transition:all .2s;min-width:120px;
+    font-family:'Inter',sans-serif;text-align:left;
+  }
+  .ch-btn:hover { border-color:var(--border2); }
+  .ch-btn.active { border-color:transparent;box-shadow:0 0 0 1.5px var(--accent); }
+  .ch-btn .ch-emoji { font-size:16px;margin-bottom:4px; }
+  .ch-btn .ch-name { font-size:11px;font-weight:600;color:var(--text);line-height:1.3; }
+  .ch-btn .ch-pct { font-size:10px;color:var(--text3);margin-top:2px; }
+  .ch-btn .ch-bar { width:100%;height:3px;background:rgba(255,255,255,.06);border-radius:99px;margin-top:5px;overflow:hidden; }
+  .ch-btn .ch-bar-fill { height:100%;border-radius:99px;background:var(--accent);transition:width .5s; }
+
+  /* topic selector */
+  .topic-row { display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;animation:fadeDown .5s .25s ease both; }
+  .topic-label { font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;flex-shrink:0; }
+  .topic-scroll { display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex:1;scrollbar-width:none; }
+  .topic-scroll::-webkit-scrollbar { display:none; }
+  .topic-btn { flex-shrink:0;padding:5px 12px;border-radius:99px;border:.5px solid var(--border);background:transparent;font-size:12px;font-family:'Inter',sans-serif;color:var(--text2);cursor:pointer;transition:all .2s;white-space:nowrap; }
+  .topic-btn:hover { border-color:var(--border2);color:var(--text); }
+  .topic-btn.active { border-color:var(--accent);color:var(--accent2);background:rgba(124,111,255,0.1); }
+
+  /* add task */
+  .add-wrap { display:flex;gap:8px;margin-bottom:18px;animation:fadeDown .5s .28s ease both; }
+  .add-input { flex:1;background:var(--surface);border:.5px solid var(--border);border-radius:var(--rsm);padding:11px 15px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s; }
+  .add-input::placeholder { color:var(--text3); }
+  .add-input:focus { border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow); }
+  .add-cat { background:var(--surface);border:.5px solid var(--border);border-radius:var(--rsm);padding:0 10px;font-size:13px;font-family:'Inter',sans-serif;color:var(--text2);outline:none;cursor:pointer;transition:border-color .2s; }
+  .add-cat:focus { border-color:var(--accent); }
+  .add-btn { background:var(--accent);border:none;border-radius:var(--rsm);padding:11px 18px;font-size:22px;font-weight:600;color:#fff;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s;line-height:1; }
+  .add-btn:hover { background:var(--accent2);transform:scale(1.04);box-shadow:0 0 18px var(--accent-glow); }
+  .add-btn:active { transform:scale(.97); }
+
+  /* filter */
+  .filters { display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;animation:fadeDown .5s .3s ease both; }
+  .filter-btn { padding:4px 12px;border-radius:99px;border:.5px solid var(--border);background:transparent;font-size:12px;font-family:'Inter',sans-serif;color:var(--text2);cursor:pointer;transition:all .2s; }
+  .filter-btn:hover { border-color:var(--border2);color:var(--text); }
+  .filter-btn.active { background:var(--surface2);border-color:var(--border2);color:var(--text); }
+
+  /* section header */
+  .section-head { display:flex;align-items:baseline;gap:10px;justify-content:space-between;margin-bottom:12px;animation:fadeDown .4s .32s ease both; }
+  .section-title { font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text); }
+  .section-sub { font-size:12px;color:var(--text3); }
+
+  /* task list */
+  .task-list { display:flex;flex-direction:column;gap:8px;animation:fadeDown .4s .34s ease both; }
+  .task-item { background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;align-items:flex-start;gap:11px;transition:border-color .2s,transform .2s;animation:slideIn .3s ease both;position:relative;overflow:hidden; }
+  .task-item::before { content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;background:var(--cat-color,var(--accent));opacity:.75; }
+  .task-item:hover { border-color:var(--border2);transform:translateX(2px); }
+  .task-item.done { opacity:.42; }
+  .task-item.done .task-text { text-decoration:line-through;color:var(--text3); }
+  .task-item.removing { animation:slideOut .28s ease forwards; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(10px) scale(.98)} to{opacity:1;transform:translateY(0) scale(1)} }
+  @keyframes slideOut { to{opacity:0;transform:translateX(20px) scale(.96);max-height:0;padding:0;margin:0;border:none} }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+
+  .check { width:21px;height:21px;border-radius:6px;border:1.5px solid var(--border2);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px; }
+  .check:hover { border-color:var(--accent);background:var(--accent-glow); }
+  .check.checked { background:var(--green);border-color:var(--green);animation:pop .22s ease; }
+  .check.checked::after { content:'✓';color:#0d1f17;font-size:11px;font-weight:700; }
+  @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.28)} 100%{transform:scale(1)} }
+
+  .task-body { flex:1;min-width:0; }
+  .task-text { font-size:14px;color:var(--text);line-height:1.45;word-break:break-word; }
+  .task-meta { display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap; }
+  .task-cat { font-size:10px;padding:2px 8px;border-radius:99px;font-weight:500;letter-spacing:.04em;text-transform:uppercase; }
+  .task-badge { font-size:10px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.05);color:var(--text3);letter-spacing:.03em;white-space:nowrap; }
+  .task-type-badge { font-size:10px;padding:2px 8px;border-radius:99px;font-weight:500; }
+  .task-edit-input { width:100%;background:var(--surface2);border:.5px solid var(--accent);border-radius:6px;padding:5px 9px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);outline:none;box-shadow:0 0 0 3px var(--accent-glow); }
+
+  .task-actions { display:flex;gap:4px;flex-shrink:0;opacity:0;transition:opacity .2s; }
+  .task-item:hover .task-actions { opacity:1; }
+  .task-action-btn { width:28px;height:28px;border-radius:6px;border:.5px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s; }
+  .task-action-btn:hover { border-color:var(--border2);color:var(--text);background:var(--surface2); }
+  .task-action-btn.del:hover { border-color:var(--red);color:var(--red);background:var(--red-bg); }
+  .task-action-btn.save:hover { border-color:var(--green);color:var(--green);background:var(--green-bg); }
+
+  .empty { text-align:center;padding:50px 20px;color:var(--text3);font-size:14px;display:none; }
+  .empty-icon { font-size:34px;margin-bottom:10px;opacity:.3; }
+  .empty.show { display:block; }
+
+  .bottom-actions { display:flex;justify-content:flex-end;margin-top:16px;gap:8px; }
+  .ghost-btn { background:transparent;border:.5px solid var(--border);border-radius:8px;padding:7px 13px;font-size:12px;font-family:'Inter',sans-serif;color:var(--text2);cursor:pointer;transition:all .2s; }
+  .ghost-btn:hover { border-color:var(--border2);color:var(--text); }
+  .ghost-btn.danger:hover { border-color:var(--red);color:var(--red); }
+
+  .toast { position:fixed;bottom:24px;right:20px;background:var(--surface2);border:.5px solid var(--border2);border-radius:var(--rsm);padding:9px 15px;font-size:13px;color:var(--text);z-index:999;opacity:0;transform:translateY(10px);transition:all .22s;pointer-events:none; }
+  .toast.show { opacity:1;transform:translateY(0); }
+
+  @media(max-width:540px){
+    .stats{flex-wrap:wrap}
+    .stat{min-width:calc(50% - 5px)}
+    .add-wrap{flex-wrap:wrap}
+    .add-cat{width:100%;padding:9px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="app">
+
+  <div class="header">
+    <div class="greeting" id="greeting">Good morning ☀️</div>
+    <div class="date-line" id="dateline"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val ac" id="s-total">0</div><div class="stat-label">Total tasks</div></div>
+    <div class="stat"><div class="stat-val gr" id="s-done">0</div><div class="stat-label">Completed</div></div>
+    <div class="stat"><div class="stat-val" id="s-left">0</div><div class="stat-label">Remaining</div></div>
+    <div class="stat"><div class="stat-val ac" id="s-ch-done">0</div><div class="stat-label">Chapter done</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-top"><span>Overall roadmap progress</span><span id="prog-pct">0%</span></div>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Chapter strip -->
+  <div class="chapter-scroll-wrap">
+    <div class="chapter-scroll-label">Chapter</div>
+    <div class="chapter-scroll" id="ch-strip"></div>
+  </div>
+
+  <!-- Topic strip -->
+  <div class="topic-row">
+    <span class="topic-label">Topic</span>
+    <div class="topic-scroll" id="topic-strip"></div>
+  </div>
+
+  <!-- Add -->
+  <div class="add-wrap">
+    <input class="add-input" id="task-input" type="text" placeholder="Add a task to this topic…" maxlength="200">
+    <select class="add-cat" id="task-cat">
+      <option value="learn">📖 Learn</option>
+      <option value="code">💻 Code</option>
+      <option value="project">🚀 Project</option>
+      <option value="revise">🔁 Revise</option>
+      <option value="other">✨ Other</option>
+    </select>
+    <button class="add-btn" onclick="addTask()" title="Add task">+</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+    <button class="filter-btn" onclick="setFilter('done',this)">Done</button>
+    <button class="filter-btn" onclick="setFilter('learn',this)">📖 Learn</button>
+    <button class="filter-btn" onclick="setFilter('code',this)">💻 Code</button>
+    <button class="filter-btn" onclick="setFilter('project',this)">🚀 Project</button>
+  </div>
+
+  <div class="section-head">
+    <span class="section-title" id="sec-title">Tasks</span>
+    <span class="section-sub" id="sec-sub"></span>
+  </div>
+
+  <div class="task-list" id="task-list"></div>
+  <div class="empty show" id="empty-state"><div class="empty-icon">✦</div><div>No tasks here — add one above</div></div>
+
+  <div class="bottom-actions">
+    <button class="ghost-btn" onclick="clearDone()">Clear completed</button>
+    <button class="ghost-btn danger" onclick="clearTopic()">Clear this topic</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── ROADMAP DATA ────────────────────────────────────────────────
+const CHAPTERS = [
+  {
+    id:'ch1', emoji:'🟢', name:'Python for ML',
+    color:'#34d399', colorBg:'rgba(52,211,153,0.12)',
+    topics:[
+      {
+        id:'t1_core', name:'Core Python',
+        tasks:[
+          {text:'Functions: def, args, *args, **kwargs, lambda', cat:'learn', type:'subtopic'},
+          {text:'OOP: classes, __init__, self, inheritance, polymorphism', cat:'learn', type:'subtopic'},
+          {text:'List, Dict, Set — comprehensions & operations', cat:'learn', type:'subtopic'},
+          {text:'Exception handling: try/except/finally, custom exceptions', cat:'learn', type:'subtopic'},
+          {text:'Virtual environments: venv, pip, requirements.txt', cat:'learn', type:'subtopic'},
+          {text:'Project: Build mini student management system', cat:'project', type:'project'},
+          {text:'Project: Create CLI-based expense tracker', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t1_numpy', name:'NumPy + Pandas',
+        tasks:[
+          {text:'NumPy arrays, shape, dtype, indexing, slicing', cat:'learn', type:'subtopic'},
+          {text:'Vectorization & broadcasting — avoid Python loops', cat:'learn', type:'subtopic'},
+          {text:'Pandas: DataFrame, Series, loc, iloc, merge, concat', cat:'learn', type:'subtopic'},
+          {text:'Data cleaning: nulls, duplicates, type casting', cat:'learn', type:'subtopic'},
+          {text:'Missing value handling: fillna, dropna, interpolate', cat:'learn', type:'subtopic'},
+          {text:'Groupby operations, aggregations, pivot tables', cat:'learn', type:'subtopic'},
+          {text:'Project: Sales data cleaning pipeline', cat:'project', type:'project'},
+          {text:'Project: EDA on real Kaggle dataset', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t1_viz', name:'Data Visualization',
+        tasks:[
+          {text:'Matplotlib: line, bar, scatter, histogram, subplots', cat:'learn', type:'subtopic'},
+          {text:'Seaborn: heatmap, pairplot, boxplot, violinplot', cat:'learn', type:'subtopic'},
+          {text:'Figure styling, annotations, legends, color palettes', cat:'learn', type:'subtopic'},
+          {text:'Project: Business dashboard — sales & revenue trends', cat:'project', type:'project'},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ch2', emoji:'🟡', name:'Math for ML',
+    color:'#fbbf24', colorBg:'rgba(251,191,36,0.12)',
+    topics:[
+      {
+        id:'t2_linalg', name:'Linear Algebra',
+        tasks:[
+          {text:'Vectors: addition, scalar multiplication, dot product', cat:'learn', type:'subtopic'},
+          {text:'Matrices: multiplication, transpose, inverse', cat:'learn', type:'subtopic'},
+          {text:'Eigenvalues & eigenvectors — intuition for PCA', cat:'learn', type:'subtopic'},
+          {text:'Project: Implement matrix multiplication manually', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t2_prob', name:'Probability & Stats',
+        tasks:[
+          {text:'Mean, variance, standard deviation, skewness', cat:'learn', type:'subtopic'},
+          {text:'Bayes theorem — prior, likelihood, posterior', cat:'learn', type:'subtopic'},
+          {text:'Normal distribution, CLT, confidence intervals', cat:'learn', type:'subtopic'},
+          {text:'Hypothesis testing: p-value, t-test, chi-square', cat:'learn', type:'subtopic'},
+          {text:'Project: A/B testing simulation in Python', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t2_calc', name:'Calculus',
+        tasks:[
+          {text:'Derivatives: chain rule, partial derivatives', cat:'learn', type:'subtopic'},
+          {text:'Gradient descent intuition — loss surface, learning rate', cat:'learn', type:'subtopic'},
+          {text:'Project: Implement gradient descent for linear regression', cat:'project', type:'project'},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ch3', emoji:'🔵', name:'Core ML',
+    color:'#38bdf8', colorBg:'rgba(56,189,248,0.12)',
+    topics:[
+      {
+        id:'t3_sup', name:'Supervised Learning',
+        tasks:[
+          {text:'Linear Regression — OLS, cost function, R²', cat:'learn', type:'subtopic'},
+          {text:'Logistic Regression — sigmoid, log-loss, decision boundary', cat:'learn', type:'subtopic'},
+          {text:'KNN — distance metrics, choosing K', cat:'learn', type:'subtopic'},
+          {text:'Decision Tree — entropy, Gini, pruning', cat:'learn', type:'subtopic'},
+          {text:'Random Forest — bagging, feature importance', cat:'learn', type:'subtopic'},
+          {text:'XGBoost — boosting, regularisation, hyperparams', cat:'learn', type:'subtopic'},
+          {text:'Bias vs Variance tradeoff', cat:'learn', type:'concept'},
+          {text:'Overfitting: regularisation (L1, L2), dropout', cat:'learn', type:'concept'},
+          {text:'Cross-validation: k-fold, stratified', cat:'learn', type:'concept'},
+          {text:'Evaluation metrics: accuracy, precision, recall, F1, AUC', cat:'learn', type:'concept'},
+          {text:'Project: House price prediction', cat:'project', type:'project'},
+          {text:'Project: Customer churn prediction', cat:'project', type:'project'},
+          {text:'Project: Loan approval classifier', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t3_unsup', name:'Unsupervised Learning',
+        tasks:[
+          {text:'K-means clustering — inertia, elbow method', cat:'learn', type:'subtopic'},
+          {text:'Hierarchical clustering — dendrograms, linkage', cat:'learn', type:'subtopic'},
+          {text:'PCA — explained variance, scree plot', cat:'learn', type:'subtopic'},
+          {text:'Project: Customer segmentation', cat:'project', type:'project'},
+          {text:'Project: Dimensionality reduction visualization', cat:'project', type:'project'},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ch4', emoji:'🔴', name:'Deep Learning',
+    color:'#f87171', colorBg:'rgba(248,113,113,0.1)',
+    topics:[
+      {
+        id:'t4_nn', name:'Neural Networks',
+        tasks:[
+          {text:'Perceptron, activation functions (ReLU, sigmoid, tanh)', cat:'learn', type:'subtopic'},
+          {text:'Forward pass, loss functions, backpropagation', cat:'learn', type:'subtopic'},
+          {text:'Optimizers: SGD, Adam, learning rate schedulers', cat:'learn', type:'subtopic'},
+          {text:'PyTorch basics: tensors, autograd, nn.Module', cat:'code', type:'subtopic'},
+          {text:'Project: Build neural network from scratch (NumPy)', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t4_cnn', name:'CNN (Computer Vision)',
+        tasks:[
+          {text:'Convolution, padding, stride, feature maps', cat:'learn', type:'subtopic'},
+          {text:'Pooling, batch norm, dropout in CNNs', cat:'learn', type:'subtopic'},
+          {text:'Transfer learning: ResNet, VGG, fine-tuning', cat:'learn', type:'subtopic'},
+          {text:'Project: Image classifier — Cats vs Dogs', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t4_rnn', name:'RNN + LSTM',
+        tasks:[
+          {text:'Sequence modeling, vanishing gradient problem', cat:'learn', type:'subtopic'},
+          {text:'LSTM gates: forget, input, output', cat:'learn', type:'subtopic'},
+          {text:'Time series preprocessing & sliding windows', cat:'learn', type:'subtopic'},
+          {text:'Project: Stock price prediction (basic)', cat:'project', type:'project'},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ch5', emoji:'🟣', name:'NLP + LLMs',
+    color:'#a78bfa', colorBg:'rgba(167,139,250,0.12)',
+    topics:[
+      {
+        id:'t5_nlp', name:'NLP Basics',
+        tasks:[
+          {text:'Tokenization: word, subword (BPE), character', cat:'learn', type:'subtopic'},
+          {text:'TF-IDF, bag of words, n-grams', cat:'learn', type:'subtopic'},
+          {text:'Word embeddings: Word2Vec, GloVe', cat:'learn', type:'subtopic'},
+          {text:'Sentiment analysis pipeline', cat:'code', type:'subtopic'},
+          {text:'Project: Movie review sentiment classifier', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t5_llm', name:'Transformers & LLMs',
+        tasks:[
+          {text:'Attention mechanism — Q, K, V, self-attention', cat:'learn', type:'subtopic'},
+          {text:'Transformer architecture — encoder, decoder, positional encoding', cat:'learn', type:'subtopic'},
+          {text:'HuggingFace Transformers: pipeline, tokenizer, model', cat:'code', type:'subtopic'},
+          {text:'Fine-tuning basics: last-layer vs full fine-tune', cat:'learn', type:'subtopic'},
+          {text:'Project: Fine-tune small transformer model', cat:'project', type:'project'},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ch6', emoji:'🟠', name:'RAG Systems',
+    color:'#fb923c', colorBg:'rgba(251,146,60,0.12)',
+    topics:[
+      {
+        id:'t6_embed', name:'Embeddings',
+        tasks:[
+          {text:'Sentence transformers — all-MiniLM, all-mpnet', cat:'learn', type:'subtopic'},
+          {text:'Cosine similarity, semantic search', cat:'learn', type:'subtopic'},
+          {text:'Chunking strategies: fixed, semantic, sentence', cat:'learn', type:'subtopic'},
+        ]
+      },
+      {
+        id:'t6_vdb', name:'Vector Databases',
+        tasks:[
+          {text:'FAISS: IndexFlatL2, IndexIVFFlat, similarity search', cat:'code', type:'subtopic'},
+          {text:'ChromaDB: collections, persist, query', cat:'code', type:'subtopic'},
+          {text:'Comparing FAISS vs Chroma vs Pinecone', cat:'learn', type:'subtopic'},
+        ]
+      },
+      {
+        id:'t6_rag', name:'Retrieval + Prompts',
+        tasks:[
+          {text:'RAG pipeline: embed → store → retrieve → generate', cat:'learn', type:'subtopic'},
+          {text:'Context injection, prompt templating', cat:'code', type:'subtopic'},
+          {text:'Reranking, top-k retrieval tuning', cat:'learn', type:'subtopic'},
+          {text:'Project: PDF Q&A chatbot', cat:'project', type:'project'},
+          {text:'Project: Resume assistant chatbot', cat:'project', type:'project'},
+          {text:'Project: College document chatbot', cat:'project', type:'project'},
+          {text:'Deploy using FastAPI + Docker', cat:'code', type:'project'},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ch7', emoji:'🟤', name:'MLOps',
+    color:'#a8714a', colorBg:'rgba(168,113,74,0.12)',
+    topics:[
+      {
+        id:'t7_deploy', name:'Model Deployment',
+        tasks:[
+          {text:'FastAPI: routes, pydantic models, async endpoints', cat:'code', type:'subtopic'},
+          {text:'Flask: blueprints, REST endpoints, serving models', cat:'code', type:'subtopic'},
+          {text:'Serialization: pickle, joblib, ONNX', cat:'learn', type:'subtopic'},
+          {text:'Project: Deploy ML model as REST API', cat:'project', type:'project'},
+        ]
+      },
+      {
+        id:'t7_docker', name:'Docker',
+        tasks:[
+          {text:'Dockerfile: FROM, RUN, COPY, CMD, EXPOSE', cat:'code', type:'subtopic'},
+          {text:'docker build, run, compose, volumes, networks', cat:'code', type:'subtopic'},
+          {text:'Multi-stage builds for ML images', cat:'code', type:'subtopic'},
+        ]
+      },
+      {
+        id:'t7_cicd', name:'CI/CD + Monitoring',
+        tasks:[
+          {text:'GitHub Actions: workflows, triggers, test runs', cat:'code', type:'subtopic'},
+          {text:'Model monitoring: data drift, performance decay', cat:'learn', type:'subtopic'},
+          {text:'Logging, alerting, retraining triggers', cat:'learn', type:'subtopic'},
+          {text:'Project: Deploy RAG chatbot on cloud', cat:'project', type:'project'},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ch8', emoji:'⚫', name:'Cloud for ML',
+    color:'#94a3b8', colorBg:'rgba(148,163,184,0.1)',
+    topics:[
+      {
+        id:'t8_cloud', name:'Cloud Essentials',
+        tasks:[
+          {text:'EC2 / VM: launch, SSH, instance types for ML', cat:'learn', type:'subtopic'},
+          {text:'S3 / Storage: buckets, versioning, access policies', cat:'learn', type:'subtopic'},
+          {text:'Managed ML services: SageMaker / Azure ML / Vertex AI', cat:'learn', type:'subtopic'},
+          {text:'Deployment pipelines: CI/CD on cloud', cat:'learn', type:'subtopic'},
+          {text:'Project: Deploy ML model on cloud', cat:'project', type:'project'},
+          {text:'Project: Host RAG system publicly', cat:'project', type:'project'},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ch9', emoji:'🟢', name:'System Design AI',
+    color:'#4ade80', colorBg:'rgba(74,222,128,0.1)',
+    topics:[
+      {
+        id:'t9_sysdes', name:'ML System Design',
+        tasks:[
+          {text:'Data pipeline design: ingestion, validation, storage', cat:'learn', type:'subtopic'},
+          {text:'Training pipeline: scheduling, versioning, reproducibility', cat:'learn', type:'subtopic'},
+          {text:'Inference pipeline: latency, batching, caching', cat:'learn', type:'subtopic'},
+          {text:'Monitoring: model drift, data quality, alerts', cat:'learn', type:'subtopic'},
+          {text:'Project: Design architecture for AI chatbot system', cat:'project', type:'project'},
+        ]
+      },
+    ]
+  },
+];
+
+const CAT_COLORS = {
+  learn:   { color:'#38bdf8', bg:'rgba(56,189,248,0.12)' },
+  code:    { color:'#7c6fff', bg:'rgba(124,111,255,0.12)' },
+  project: { color:'#fbbf24', bg:'rgba(251,191,36,0.12)' },
+  revise:  { color:'#f472b6', bg:'rgba(244,114,182,0.12)' },
+  other:   { color:'#a78bfa', bg:'rgba(167,139,250,0.12)' },
+};
+const CAT_LABEL = { learn:'Learn', code:'Code', project:'Project', revise:'Revise', other:'Other' };
+const TYPE_STYLES = {
+  project: { bg:'rgba(251,191,36,0.14)', color:'#fbbf24', label:'Project' },
+  concept: { bg:'rgba(167,139,250,0.14)', color:'#a78bfa', label:'Concept' },
+  subtopic:{ bg:'rgba(255,255,255,0.06)', color:'#8b8ba8', label:'Topic' },
+};
+
+// ── State ───────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+function buildDefaultTasks() {
+  const arr = [];
+  for (const ch of CHAPTERS) {
+    for (const tp of ch.topics) {
+      for (const t of tp.tasks) {
+        arr.push({ id:uid(), text:t.text, cat:t.cat, taskType:t.type||'subtopic',
+          chapterId:ch.id, topicId:tp.id, done:false, ts:Date.now() });
+      }
+    }
+  }
+  return arr;
+}
+
+function loadTasks() {
+  const saved = localStorage.getItem('tf_ai_v1');
+  if (saved) try { return JSON.parse(saved); } catch(e){}
+  return buildDefaultTasks();
+}
+
+let tasks = loadTasks();
+let currentChapterId = 'ch1';
+let currentTopicId   = CHAPTERS[0].topics[0].id;
+let filter = 'all';
+let editingId = null;
+
+function save() { localStorage.setItem('tf_ai_v1', JSON.stringify(tasks)); }
+function fmt(ts) { return new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function setGreeting() {
+  const h = new Date().getHours();
+  const g = h<5?'Good night 🌙':h<12?'Good morning ☀️':h<17?'Good afternoon 🌤':h<21?'Good evening 🌆':'Good night 🌙';
+  document.getElementById('greeting').textContent = g;
+  document.getElementById('dateline').textContent =
+    new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+// ── Stats ───────────────────────────────────────────────────────
+function updateStats() {
+  const total   = tasks.length;
+  const done    = tasks.filter(t=>t.done).length;
+  const left    = total - done;
+  const pct     = total ? Math.round(done/total*100) : 0;
+  const chDone  = tasks.filter(t=>t.chapterId===currentChapterId&&t.done).length;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-done').textContent  = done;
+  document.getElementById('s-left').textContent  = left;
+  document.getElementById('s-ch-done').textContent = chDone;
+  document.getElementById('prog-pct').textContent  = pct+'%';
+  document.getElementById('prog-fill').style.width = pct+'%';
+}
+
+// ── Chapter strip ───────────────────────────────────────────────
+function renderChapterStrip() {
+  const strip = document.getElementById('ch-strip');
+  strip.innerHTML = CHAPTERS.map(ch => {
+    const total = tasks.filter(t=>t.chapterId===ch.id).length;
+    const done  = tasks.filter(t=>t.chapterId===ch.id&&t.done).length;
+    const pct   = total ? Math.round(done/total*100) : 0;
+    const active = ch.id===currentChapterId ? 'active' : '';
+    return `<button class="ch-btn ${active}" onclick="selectChapter('${ch.id}')">
+      <span class="ch-emoji">${ch.emoji}</span>
+      <span class="ch-name">${ch.name}</span>
+      <span class="ch-pct">${done}/${total} done</span>
+      <span class="ch-bar"><span class="ch-bar-fill" style="width:${pct}%;background:${ch.color}"></span></span>
+    </button>`;
+  }).join('');
+  setTimeout(()=>{
+    const act = strip.querySelector('.ch-btn.active');
+    if(act) act.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+  },50);
+}
+
+function selectChapter(id) {
+  currentChapterId = id;
+  const ch = CHAPTERS.find(c=>c.id===id);
+  if (ch && ch.topics.length) currentTopicId = ch.topics[0].id;
+  renderChapterStrip();
+  renderTopicStrip();
+  render();
+}
+
+// ── Topic strip ─────────────────────────────────────────────────
+function renderTopicStrip() {
+  const ch = CHAPTERS.find(c=>c.id===currentChapterId);
+  if (!ch) return;
+  const strip = document.getElementById('topic-strip');
+  strip.innerHTML = ch.topics.map(tp => {
+    const total = tasks.filter(t=>t.topicId===tp.id).length;
+    const done  = tasks.filter(t=>t.topicId===tp.id&&t.done).length;
+    const active = tp.id===currentTopicId ? 'active' : '';
+    return `<button class="topic-btn ${active}" onclick="selectTopic('${tp.id}')">
+      ${tp.name} <span style="opacity:.5;font-size:11px">${done}/${total}</span>
+    </button>`;
+  }).join('');
+}
+
+function selectTopic(id) {
+  currentTopicId = id;
+  renderTopicStrip();
+  render();
+}
+
+// ── Filter ──────────────────────────────────────────────────────
+function setFilter(f, el) {
+  filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function getFiltered() {
+  let list = tasks.filter(t=>t.topicId===currentTopicId);
+  if (filter==='active') list=list.filter(t=>!t.done);
+  else if (filter==='done') list=list.filter(t=>t.done);
+  else if (!['all'].includes(filter)) list=list.filter(t=>t.cat===filter);
+  return list;
+}
+
+// ── Render ──────────────────────────────────────────────────────
+function render() {
+  const list     = document.getElementById('task-list');
+  const empty    = document.getElementById('empty-state');
+  const filtered = getFiltered();
+  updateStats();
+
+  const ch = CHAPTERS.find(c=>c.id===currentChapterId) || CHAPTERS[0];
+  const tp = ch.topics.find(t=>t.id===currentTopicId);
+  document.getElementById('sec-title').textContent = tp ? tp.name : '';
+  document.getElementById('sec-sub').textContent   = ch.name;
+
+  if (!filtered.length) { list.innerHTML=''; empty.classList.add('show'); return; }
+  empty.classList.remove('show');
+
+  list.innerHTML = filtered.map(t => {
+    const cc   = CAT_COLORS[t.cat]  || CAT_COLORS.other;
+    const ts   = TYPE_STYLES[t.taskType] || TYPE_STYLES.subtopic;
+    const isEd = editingId===t.id;
+    return `<div class="task-item${t.done?' done':''}" id="item-${t.id}" style="--cat-color:${cc.color};--cat-bg:${cc.bg}">
+      <div class="check${t.done?' checked':''}" onclick="toggleDone('${t.id}')"></div>
+      <div class="task-body">
+        ${isEd
+          ? `<input class="task-edit-input" id="edit-${t.id}" value="${t.text.replace(/"/g,'&quot;')}" onkeydown="handleEditKey(event,'${t.id}')">`
+          : `<div class="task-text">${escHtml(t.text)}</div>`}
+        <div class="task-meta">
+          <span class="task-cat" style="background:${cc.bg};color:${cc.color}">${CAT_LABEL[t.cat]||t.cat}</span>
+          <span class="task-type-badge" style="background:${ts.bg};color:${ts.color}">${ts.label}</span>
+          <span class="task-badge">${ch.emoji} ${ch.name}</span>
+          <span style="font-size:11px;color:var(--text3)">${fmt(t.ts)}</span>
+        </div>
+      </div>
+      <div class="task-actions">
+        ${isEd
+          ? `<button class="task-action-btn save" onclick="saveEdit('${t.id}')">✓</button>
+             <button class="task-action-btn" onclick="cancelEdit()">✕</button>`
+          : `<button class="task-action-btn" onclick="startEdit('${t.id}')">✎</button>
+             <button class="task-action-btn del" onclick="deleteTask('${t.id}')">🗑</button>`}
+      </div>
+    </div>`;
+  }).join('');
+
+  if (editingId) {
+    const inp = document.getElementById('edit-'+editingId);
+    if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
+  }
+}
+
+// ── Actions ─────────────────────────────────────────────────────
+function addTask() {
+  const inp  = document.getElementById('task-input');
+  const cat  = document.getElementById('task-cat').value;
+  const text = inp.value.trim();
+  if (!text) { inp.focus(); return; }
+  tasks.push({ id:uid(), text, cat, taskType: cat==='project'?'project':'subtopic',
+    chapterId:currentChapterId, topicId:currentTopicId, done:false, ts:Date.now() });
+  save(); inp.value='';
+  renderChapterStrip(); renderTopicStrip(); render();
+  showToast('Task added ✓');
+}
+
+function toggleDone(id) {
+  const t = tasks.find(t=>t.id===id); if(!t) return;
+  t.done = !t.done; save();
+  renderChapterStrip(); renderTopicStrip(); render();
+  showToast(t.done ? 'Marked complete ✓' : 'Marked active');
+}
+
+function startEdit(id)  { editingId=id; render(); }
+function cancelEdit()   { editingId=null; render(); }
+function handleEditKey(e,id) { if(e.key==='Enter') saveEdit(id); if(e.key==='Escape') cancelEdit(); }
+
+function saveEdit(id) {
+  const inp = document.getElementById('edit-'+id); if(!inp) return;
+  const val = inp.value.trim(); if(!val) return;
+  const t   = tasks.find(t=>t.id===id); if(t) t.text=val;
+  editingId=null; save(); render(); showToast('Task updated ✓');
+}
+
+function deleteTask(id) {
+  const el = document.getElementById('item-'+id);
+  if(el){ el.classList.add('removing'); setTimeout(()=>{ tasks=tasks.filter(t=>t.id!==id); save(); renderChapterStrip(); renderTopicStrip(); render(); },280); }
+  showToast('Task deleted');
+}
+
+function clearDone() {
+  tasks = tasks.filter(t=>!(t.topicId===currentTopicId&&t.done));
+  save(); renderChapterStrip(); renderTopicStrip(); render(); showToast('Completed cleared');
+}
+
+function clearTopic() {
+  const tp = CHAPTERS.flatMap(c=>c.topics).find(t=>t.id===currentTopicId);
+  if(!confirm(`Clear ALL tasks for "${tp?.name || 'this topic'}"?`)) return;
+  tasks = tasks.filter(t=>t.topicId!==currentTopicId);
+  save(); renderChapterStrip(); renderTopicStrip(); render(); showToast('Topic cleared');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ── Init ─────────────────────────────────────────────────────────
+document.getElementById('task-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addTask(); });
+setGreeting();
+renderChapterStrip();
+renderTopicStrip();
+render();
+</script>
+</body>
+</html>
